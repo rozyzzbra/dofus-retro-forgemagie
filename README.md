@@ -36,6 +36,12 @@ StarLoco avait déjà une limite de 101, mais il consommait la rune avec 0 % de 
 
 ## Installation
 
+**Avec Claude Code** : ouvrez-le dans le dossier de votre serveur et envoyez ce message.
+
+> Récupère https://github.com/rozyzzbra/dofus-retro-forgemagie, lis son CLAUDE.md et installe la forgemagie sur mon serveur et mon client. Fais une sauvegarde avant.
+
+**À la main** :
+
 | Partie | Base | Correctif |
 |---|---|---|
 | Serveur | [StarLoco-Game](https://github.com/StarLoco/StarLoco-Game) commit `b3db1ef` | `serveur/forgemagie.patch` |
