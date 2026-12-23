@@ -272,7 +272,8 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
       for(var k in eaDataProvider)
       {
          _loc7_ = eaDataProvider[k];
-         if(_loc7_.position == -1 && this._aSelectedSuperTypes[_loc7_.superType])
+         // l'onglet des runes montre aussi les potions de forgemagie (type 26), rangees dans les ressources
+         if(_loc7_.position == -1 && (this._aSelectedSuperTypes[_loc7_.superType] || _loc7_.type == 26 && this._aSelectedSuperTypes == dofus.Constants.FILTER_RUNES))
          {
             _loc8_ = _loc7_.type;
             if(!_loc5_[_loc8_])

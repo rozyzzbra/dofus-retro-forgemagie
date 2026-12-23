@@ -238,7 +238,7 @@ class dofus.FmPanel
       }
       if(aTextes.length == 0)
       {
-         aTextes.push("<font color=\'#6d6352\'>" + (a[0] == "2" ? "échec" : "rien") + "</font>");
+         aTextes.push(a[0] == "0" ? "<font color=\'#1d7a1d\'>réussi</font>" : "<font color=\'#6d6352\'>" + (a[0] == "2" ? "échec" : "rien") + "</font>"); // une potion n'a pas d'ecart a afficher
       }
       this.chances(a[3]);
       var nRune = Number(a[1]);

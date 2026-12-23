@@ -47,10 +47,10 @@ index 6ba6d0f..e771cb3 100644
      }
 diff --git a/src/org/starloco/locos/command/AbrakFm.java b/src/org/starloco/locos/command/AbrakFm.java
 new file mode 100644
-index 0000000..b677063
+index 0000000..f449fc1
 --- /dev/null
 +++ b/src/org/starloco/locos/command/AbrakFm.java
-@@ -0,0 +1,474 @@
+@@ -0,0 +1,475 @@
 +package org.starloco.locos.command;
 +
 +import org.starloco.locos.client.Player;
@@ -159,7 +159,7 @@ index 0000000..b677063
 +            String[] s = jet.split("#");
 +            if (s.length < 3 || s[0].isEmpty()) continue;
 +            int id;
-+            try { id = Integer.parseInt(s[0], 16); } catch (NumberFormatException e) { continue; }
++            try { id = norme(Integer.parseInt(s[0], 16)); } catch (NumberFormatException e) { continue; }
 +            int min = Integer.parseInt(s[1], 16), max = Integer.parseInt(s[2], 16);
 +            if (max == 0) max = min;
 +            vus.add(id);
@@ -337,6 +337,7 @@ index 0000000..b677063
 +    public static Photo photo(JobAction ja) {
 +        try {
 +            GameObject r = runePosee(ja);
++            if (r == null) r = potionPosee(ja);
 +            return new Photo(r == null ? 0 : r.getTemplate().getId(), jets(objetPose(ja)));
 +        } catch (Exception e) { return null; }
 +    }
@@ -669,7 +670,7 @@ index 39f2a30..c883d90 100644
  
              case ExchangeAction.IN_BANK:
 diff --git a/src/org/starloco/locos/job/JobAction.java b/src/org/starloco/locos/job/JobAction.java
-index 99b31fc..235ad2c 100644
+index 99b31fc..8bb840f 100644
 --- a/src/org/starloco/locos/job/JobAction.java
 +++ b/src/org/starloco/locos/job/JobAction.java
 @@ -43,6 +43,14 @@ public class JobAction {
@@ -756,7 +757,13 @@ index 99b31fc..235ad2c 100644
              //region Initialisation des variables principales
              String[] originalSplitStats = gameObject.getTemplate().getStrTemplate().split(",");
              String[] actualObjectSplitStats = gameObject.encodeStats().split(","); // Liste toutes les stats originale de l'objet
-@@ -2224,8 +2271,6 @@ public class JobAction {
+@@ -2219,13 +2266,12 @@ public class JobAction {
+             for (String jet : originalSplitStats) { // On fait une iteration de chaque ligne de l'objet originale
+                 if(jet.isEmpty()) continue;
+                 int id = Short.parseShort(jet.split("#")[0], 16);
++                if (id == 112) id = Constant.STATS_ADD_DOMA; // dommages : 112 dans le modele, 121 sur l'objet et la rune
+ 
+                 if (id == runeTemplate.getCharacteristic()) // Si l'ID de la stats est égale à l'ID de la stats de la rune
                      concernedOriginalJet = jet; // On met la ligne concerner a jour
              }
  
@@ -765,7 +772,7 @@ index 99b31fc..235ad2c 100644
              for (String jet : actualObjectSplitStats) { // On fait une iteration de chaque ligne de l'objet actuel
                  if (jet.isEmpty()) continue;
                  short id = Short.parseShort(jet.split("#")[0], 16);
-@@ -2238,20 +2283,6 @@ public class JobAction {
+@@ -2238,20 +2284,6 @@ public class JobAction {
                  if (id == runeTemplate.getCharacteristic()) { // Si l'ID de la stats est égale à l'ID de la stats de la rune
                      concernedActualJet = String.valueOf(gameObject.getStats().getEffect(Integer.parseInt(jet.split("#")[0], 16))); // On met la ligne concerner a jour
                  }
@@ -786,7 +793,7 @@ index 99b31fc..235ad2c 100644
              }
  
              short
-@@ -2330,12 +2361,7 @@ public class JobAction {
+@@ -2330,12 +2362,7 @@ public class JobAction {
                      neutralSuccess = 0;
                      criticFail = 99;
                  }
@@ -800,7 +807,7 @@ index 99b31fc..235ad2c 100644
                  // CAS OVERMAX
                  factorJet = 60;
                  factorObject = 54;
-@@ -2413,11 +2439,6 @@ public class JobAction {
+@@ -2413,11 +2440,6 @@ public class JobAction {
                      criticFail = 35;
                  }
              }
@@ -812,7 +819,7 @@ index 99b31fc..235ad2c 100644
              //endregion
  
              RandomStats<Byte> randomStats = new RandomStats<>();
-@@ -2425,6 +2446,10 @@ public class JobAction {
+@@ -2425,6 +2447,10 @@ public class JobAction {
              randomStats.add((int) neutralSuccess, (byte) 1);
              randomStats.add((int) criticFail, (byte) 2);
              byte result = randomStats.get();
@@ -823,7 +830,7 @@ index 99b31fc..235ad2c 100644
  
              if(this.player.getGroup() != null) {
                  this.player.sendMessage("PWRGmin à max : " + PWRGmin + " | " + PWRGmax + " | " + PWRGactual);
-@@ -2440,6 +2465,19 @@ public class JobAction {
+@@ -2440,6 +2466,19 @@ public class JobAction {
                  if (winXP > 0) this.SM.addXp(this.player, winXP);
                  this.player.send("JX|" + this.SM.getTemplate().getId() + ";" + this.SM.get_lvl() + ";" + this.SM.getXpString(";") + ";");
  
@@ -843,7 +850,7 @@ index 99b31fc..235ad2c 100644
                  GameObject newObject = gameObject.getClone(1,true);
                  this.player.removeItem(gameObject.getGuid(), 1, true, gameObject.getQuantity() == 1);
  
-@@ -2464,6 +2502,7 @@ public class JobAction {
+@@ -2464,6 +2503,7 @@ public class JobAction {
                  this.ingredients.clear();
                  this.player.send("EMKO+" + newObject.getGuid() + "|1");
                  this.ingredients.put(newObject.getGuid(), 1);
@@ -851,7 +858,7 @@ index 99b31fc..235ad2c 100644
  
                  if (newQuantity >= 1) {
                      this.player.send("EMKO+" + runeObject.getGuid() + "|" + newQuantity);
-@@ -2577,6 +2616,27 @@ public class JobAction {
+@@ -2577,6 +2617,27 @@ public class JobAction {
              int newQuantity = this.ingredients.get(runeObject.getGuid()) - 1;
              this.player.removeItemByTemplateId(runeObject.getTemplate().getId(), 1, false);
  
@@ -879,7 +886,7 @@ index 99b31fc..235ad2c 100644
              GameObject newObject = gameObject.getClone(1, true);
  
              if(puit < 0) puit = 0;
-@@ -2617,7 +2677,7 @@ public class JobAction {
+@@ -2617,7 +2678,7 @@ public class JobAction {
  
              this.player.send("EMKO+" + newObject.getGuid() + "|1");
              this.ingredients.put(newObject.getGuid(), 1);
@@ -888,7 +895,7 @@ index 99b31fc..235ad2c 100644
  
              if (newQuantity >= 1) {
                  this.player.send("EMKO+" + runeObject.getGuid() + "|" + newQuantity);
-@@ -2629,11 +2689,68 @@ public class JobAction {
+@@ -2629,11 +2690,76 @@ public class JobAction {
              this.oldJobCraft = this.jobCraft;
              if (!isReapeat) this.setJobCraft(null);
          } else if(potionObject != null) {
@@ -899,7 +906,7 @@ index 99b31fc..235ad2c 100644
      }
  
 +    /** Potion de forgemagie (type 26) : degats neutres (effet 100) de l'arme -> element de la potion. Branche vide dans StarLoco. */
-+    private void appliquerPotion(GameObject arme, GameObject potion, boolean isReapeat) {
++    private void appliquerPotion(GameObject pile, GameObject potion, boolean isReapeat) {
 +        final int tpl = potion.getTemplate().getId(), niveau = potion.getTemplate().getLevel();
 +        final int element;   // 99 feu, 96 eau, 98 air, 97 terre (meme table que l'ancien craftMaging)
 +        switch (tpl) {
@@ -910,15 +917,19 @@ index 99b31fc..235ad2c 100644
 +            default: this.player.sendMessage("Cette potion ne change pas l'element d'une arme."); return;
 +        }
 +        boolean neutre = false;
-+        for (SpellEffect e : arme.getEffects()) if (e.getEffectID() == 100) { neutre = true; break; }
++        for (SpellEffect e : pile.getEffects()) if (e.getEffectID() == 100) { neutre = true; break; }
 +        if (!neutre) {   // potion non consommee
 +            this.player.sendMessage("Il n'y a plus de degats neutres a transformer sur cette arme.");
 +            return;
 +        }
 +        final int lvlJob = this.SM.get_lvl();
-+        int chance = Formulas.calculChanceByElement(lvlJob, arme.getTemplate().getLevel(), niveau);
++        int chance = Formulas.calculChanceByElement(lvlJob, pile.getTemplate().getLevel(), niveau);
 +        chance = Math.max(lvlJob / 20, Math.min(100 - lvlJob / 20, chance));
 +        final boolean succes = Formulas.getRandomValue(1, 100) <= chance;
++        // armes identiques empilees : une seule est transformee
++        final boolean separer = succes && pile.getQuantity() > 1;
++        final GameObject arme = separer ? pile.getClone(1, true) : pile;
++        if (arme == null) return;
 +        this.fmResultat = (byte) (succes ? 0 : 2);
 +        this.fmChances = chance + ",0," + (100 - chance);
 +
@@ -938,9 +949,13 @@ index 99b31fc..235ad2c 100644
 +            }
 +            int winXP = Formulas.calculXpWinFm(arme.getTemplate().getLevel(), 1) * Config.rateJob;
 +            if (winXP > 0) this.SM.addXp(this.player, winXP);
-+            this.player.send("Im0118");   // La magie a fonctionne
 +        } else {
-+            this.player.send("Im0117");   // La magie n'opere pas
++            this.player.send("Im0183");   // La magie n'opere pas (l'arme ne perd rien)
++        }
++        if (separer) {
++            this.player.removeItem(pile.getGuid(), 1, true, true);
++            if (this.player.addItem(arme, false, false)) World.world.addGameObject(arme);
++            this.player.send("EMKO-" + pile.getGuid());
 +        }
 +        this.majObjet(arme);
 +        this.player.send("IO" + this.player.getId() + "|" + (succes ? "+" : "-") + arme.getTemplate().getId());
@@ -958,7 +973,7 @@ index 99b31fc..235ad2c 100644
      private boolean analyzeObject(GameObject gameObject) {
          for(Entry<Integer, Integer> stat : gameObject.getStats().getEffects().entrySet()) {
              switch(stat.getKey()) {
-@@ -2715,7 +2832,6 @@ public class JobAction {
+@@ -2715,7 +2841,6 @@ public class JobAction {
  
      private float getPWR(Rune rune, String jet, byte type) {
          float weight = rune == null ? 1 : Rune.getRuneByCharacteristicAndByWeight(rune.getCharacteristic()).getWeight();

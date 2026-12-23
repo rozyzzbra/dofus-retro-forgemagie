@@ -2,13 +2,17 @@
 
 La nouvelle interface de forgemagie, seule, avec les **taux d'origine de StarLoco** et une **limite de 101 sans cumul d'exos**.
 
+![Fenêtre de forgemagie](captures/potion.jpg)
+
+Rapport de test et autres captures : [TESTS.md](TESTS.md).
+
 ## Ce que ça fait
 
 - Tableau min / max / actuel de l'objet, avec les runes simple / Pa / Ra en un clic.
 - Historique des fusions, écarts et chances de la dernière fusion.
 - « Runes en banque » : transfert de la banque vers le sac, au coût d'une ouverture de banque.
 - Runes PA, PM et PO : à poser à la main, puis « Fusionner ».
-- Potions de forgemagie : changent l'élément des dégâts neutres d'une arme.
+- Potions de forgemagie : changent l'élément des dégâts neutres d'une arme. Elles sont dans l'onglet des runes. Un échec ne coûte que la potion.
 - Commandes : `.runes` (sortir les runes de la banque, `.runes ranger` pour l'inverse), `.jets`, `.rune <stat> [pa|ra]`.
 
 ## Règles
@@ -18,11 +22,12 @@ La nouvelle interface de forgemagie, seule, avec les **taux d'origine de StarLoc
 | Exo PA, PM, PO | 1 % de réussite, 99 % d'échec (StarLoco d'origine) |
 | Autres runes | formules de StarLoco d'origine |
 | Pertes et reliquat | StarLoco d'origine |
-| Limite par ligne | 101 de poids au-dessus du maximum d'origine |
+| Limite par ligne | au-dessus du maximum d'origine, la ligne entière ne dépasse pas 101 de poids |
 | Limite par objet | exos + overs : 101 de poids au total |
 | Rune qui dépasse | refusée, **pas consommée** |
 
 Poids : PA 100, PM 90, PO 51. On ne peut donc pas avoir deux exos parmi PA, PM et PO sur un objet.
+Un objet qui a déjà 1 PA d'origine ne peut pas passer à 2 PA, mais il peut recevoir 1 PM ou 1 PO.
 De petits exos ou overs restent possibles ensemble tant que le total ne dépasse pas 101.
 Monter une ligne jusqu'à son maximum d'origine est toujours permis.
 Pour cette limite, une résistance compte 4 (en %) ou 5 (fixe) par point.
@@ -51,6 +56,6 @@ Les fichiers complets sont aussi dans `serveur/` et `client/`. Ne les copiez par
 ## Vérifié
 
 - Le serveur complet et le client compilent avec ces correctifs.
-- 180 000 fusions au hasard simulées avec le vrai `JobAction` : aucune erreur, jamais plus de 101, jamais deux exos PA / PM / PO.
+- Avant les dernières corrections : 180 000 fusions au hasard simulées avec le vrai `JobAction` : aucune erreur, jamais plus de 101, jamais deux exos PA / PM / PO.
 - Exo PA, PM et PO mesurés à environ 1 % (60 000 essais chacun).
-- Pas encore essayé en jeu dans cette version.
+- Essayé en jeu, dans la vraie fenêtre et avec des robots : voir [TESTS.md](TESTS.md).

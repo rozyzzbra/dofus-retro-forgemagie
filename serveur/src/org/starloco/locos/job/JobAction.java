@@ -2266,6 +2266,7 @@ public class JobAction {
             for (String jet : originalSplitStats) { // On fait une iteration de chaque ligne de l'objet originale
                 if(jet.isEmpty()) continue;
                 int id = Short.parseShort(jet.split("#")[0], 16);
+                if (id == 112) id = Constant.STATS_ADD_DOMA; // dommages : 112 dans le modele, 121 sur l'objet et la rune
 
                 if (id == runeTemplate.getCharacteristic()) // Si l'ID de la stats est égale à l'ID de la stats de la rune
                     concernedOriginalJet = jet; // On met la ligne concerner a jour
@@ -2695,7 +2696,7 @@ public class JobAction {
     }
 
     /** Potion de forgemagie (type 26) : degats neutres (effet 100) de l'arme -> element de la potion. Branche vide dans StarLoco. */
-    private void appliquerPotion(GameObject arme, GameObject potion, boolean isReapeat) {
+    private void appliquerPotion(GameObject pile, GameObject potion, boolean isReapeat) {
         final int tpl = potion.getTemplate().getId(), niveau = potion.getTemplate().getLevel();
         final int element;   // 99 feu, 96 eau, 98 air, 97 terre (meme table que l'ancien craftMaging)
         switch (tpl) {
@@ -2706,15 +2707,19 @@ public class JobAction {
             default: this.player.sendMessage("Cette potion ne change pas l'element d'une arme."); return;
         }
         boolean neutre = false;
-        for (SpellEffect e : arme.getEffects()) if (e.getEffectID() == 100) { neutre = true; break; }
+        for (SpellEffect e : pile.getEffects()) if (e.getEffectID() == 100) { neutre = true; break; }
         if (!neutre) {   // potion non consommee
             this.player.sendMessage("Il n'y a plus de degats neutres a transformer sur cette arme.");
             return;
         }
         final int lvlJob = this.SM.get_lvl();
-        int chance = Formulas.calculChanceByElement(lvlJob, arme.getTemplate().getLevel(), niveau);
+        int chance = Formulas.calculChanceByElement(lvlJob, pile.getTemplate().getLevel(), niveau);
         chance = Math.max(lvlJob / 20, Math.min(100 - lvlJob / 20, chance));
         final boolean succes = Formulas.getRandomValue(1, 100) <= chance;
+        // armes identiques empilees : une seule est transformee
+        final boolean separer = succes && pile.getQuantity() > 1;
+        final GameObject arme = separer ? pile.getClone(1, true) : pile;
+        if (arme == null) return;
         this.fmResultat = (byte) (succes ? 0 : 2);
         this.fmChances = chance + ",0," + (100 - chance);
 
@@ -2734,9 +2739,13 @@ public class JobAction {
             }
             int winXP = Formulas.calculXpWinFm(arme.getTemplate().getLevel(), 1) * Config.rateJob;
             if (winXP > 0) this.SM.addXp(this.player, winXP);
-            this.player.send("Im0118");   // La magie a fonctionne
         } else {
-            this.player.send("Im0117");   // La magie n'opere pas
+            this.player.send("Im0183");   // La magie n'opere pas (l'arme ne perd rien)
+        }
+        if (separer) {
+            this.player.removeItem(pile.getGuid(), 1, true, true);
+            if (this.player.addItem(arme, false, false)) World.world.addGameObject(arme);
+            this.player.send("EMKO-" + pile.getGuid());
         }
         this.majObjet(arme);
         this.player.send("IO" + this.player.getId() + "|" + (succes ? "+" : "-") + arme.getTemplate().getId());

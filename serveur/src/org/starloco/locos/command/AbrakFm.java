@@ -106,7 +106,7 @@ public final class AbrakFm {
             String[] s = jet.split("#");
             if (s.length < 3 || s[0].isEmpty()) continue;
             int id;
-            try { id = Integer.parseInt(s[0], 16); } catch (NumberFormatException e) { continue; }
+            try { id = norme(Integer.parseInt(s[0], 16)); } catch (NumberFormatException e) { continue; }
             int min = Integer.parseInt(s[1], 16), max = Integer.parseInt(s[2], 16);
             if (max == 0) max = min;
             vus.add(id);
@@ -284,6 +284,7 @@ public final class AbrakFm {
     public static Photo photo(JobAction ja) {
         try {
             GameObject r = runePosee(ja);
+            if (r == null) r = potionPosee(ja);
             return new Photo(r == null ? 0 : r.getTemplate().getId(), jets(objetPose(ja)));
         } catch (Exception e) { return null; }
     }

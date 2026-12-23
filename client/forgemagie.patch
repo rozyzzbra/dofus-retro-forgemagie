@@ -485,7 +485,7 @@ index 0000000..f0cb3d4
 +}
 diff --git a/src/classes/dofus/FmPanel.as b/src/classes/dofus/FmPanel.as
 new file mode 100644
-index 0000000..5612cc7
+index 0000000..24acdda
 --- /dev/null
 +++ b/src/classes/dofus/FmPanel.as
 @@ -0,0 +1,844 @@
@@ -729,7 +729,7 @@ index 0000000..5612cc7
 +      }
 +      if(aTextes.length == 0)
 +      {
-+         aTextes.push("<font color=\'#6d6352\'>" + (a[0] == "2" ? "échec" : "rien") + "</font>");
++         aTextes.push(a[0] == "0" ? "<font color=\'#1d7a1d\'>réussi</font>" : "<font color=\'#6d6352\'>" + (a[0] == "2" ? "échec" : "rien") + "</font>"); // une potion n'a pas d'ecart a afficher
 +      }
 +      this.chances(a[3]);
 +      var nRune = Number(a[1]);
@@ -1398,7 +1398,7 @@ index babd195..5b9f51a 100644
                 ea.removeItems(_loc13_.index,1);
              }
 diff --git a/src/classes/dofus/graphics/gapi/ui/ForgemagusCraft.as b/src/classes/dofus/graphics/gapi/ui/ForgemagusCraft.as
-index 8c077ad..9573438 100644
+index 8c077ad..7a61c2a 100644
 --- a/src/classes/dofus/graphics/gapi/ui/ForgemagusCraft.as
 +++ b/src/classes/dofus/graphics/gapi/ui/ForgemagusCraft.as
 @@ -5,6 +5,7 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
@@ -1482,7 +1482,17 @@ index 8c077ad..9573438 100644
        this._cgGrid.addEventListener("dblClickItem",this);
        this._cgGrid.addEventListener("dropItem",this);
        this._cgGrid.addEventListener("dragItem",this);
-@@ -255,7 +290,18 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
+@@ -237,7 +272,8 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
+       for(var k in eaDataProvider)
+       {
+          _loc7_ = eaDataProvider[k];
+-         if(_loc7_.position == -1 && this._aSelectedSuperTypes[_loc7_.superType])
++         // l'onglet des runes montre aussi les potions de forgemagie (type 26), rangees dans les ressources
++         if(_loc7_.position == -1 && (this._aSelectedSuperTypes[_loc7_.superType] || _loc7_.type == 26 && this._aSelectedSuperTypes == dofus.Constants.FILTER_RUNES))
+          {
+             _loc8_ = _loc7_.type;
+             if(!_loc5_[_loc8_])
+@@ -255,7 +291,18 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
        }
        _loc4_.sortOn("label");
        _loc4_.splice(0,0,{label:this.api.lang.getText("WITHOUT_TYPE_FILTER"),id:0});
@@ -1502,7 +1512,7 @@ index 8c077ad..9573438 100644
        this.setType(this._nSelectedTypeID);
        this._cgGrid.dataProvider = _loc6_;
     }
-@@ -337,8 +383,6 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
+@@ -337,8 +384,6 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
              this._ctrItem.contentData = this._eaLocalDataProvider[_loc5_];
              if(this._ctrItem.contentData != undefined)
              {
@@ -1511,7 +1521,7 @@ index 8c077ad..9573438 100644
              }
           }
           _loc5_ = _loc5_ + 1;
-@@ -355,6 +399,8 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
+@@ -355,6 +400,8 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
        {
           this._ctrSignature.contentData = undefined;
        }
@@ -1520,7 +1530,7 @@ index 8c077ad..9573438 100644
     }
     function updateLocalData()
     {
-@@ -371,8 +417,6 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
+@@ -371,8 +418,6 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
        var _loc2_ = dofus.datacenter.Item(this._cgDistant.getContainer(0).contentData);
        if(_loc2_ != undefined)
        {
@@ -1529,7 +1539,7 @@ index 8c077ad..9573438 100644
        }
        this._bInvalidateDistant = true;
     }
-@@ -520,13 +564,21 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
+@@ -520,13 +565,21 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
        }
        return 0;
     }
@@ -1552,7 +1562,7 @@ index 8c077ad..9573438 100644
     }
     function canDropInGarbage(oItem)
     {
-@@ -667,8 +719,27 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
+@@ -667,8 +720,27 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
     {
        this._lblKama.text = new ank.utils.ExtendedString(oEvent.value).addMiddleChar(this.api.lang.getConfigText("THOUSAND_SEPARATOR"),3);
     }
@@ -1580,7 +1590,7 @@ index 8c077ad..9573438 100644
        switch(oEvent.target)
        {
           case this._eaLocalDataProvider:
-@@ -686,6 +757,7 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
+@@ -686,6 +758,7 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
              else
              {
                 this.updateLocalData();
@@ -1588,7 +1598,7 @@ index 8c077ad..9573438 100644
              }
              return;
           case this._eaDistantDataProvider:
-@@ -736,6 +808,9 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
+@@ -736,6 +809,9 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
           case this._btnFilterCards:
              this.api.ui.showTooltip(this.api.lang.getText("CARDS"));
              break;
@@ -1598,7 +1608,7 @@ index 8c077ad..9573438 100644
           case this._btnSearch:
              this.api.ui.showTooltip(this.api.lang.getText("SEARCH"));
           default:
-@@ -838,8 +913,6 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
+@@ -838,8 +914,6 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
                    this.api.kernel.GameManager.insertItemInChat(oEvent.target.contentData);
                    return undefined;
                 }
@@ -1607,7 +1617,7 @@ index 8c077ad..9573438 100644
              }
              return;
           case this._btnSearch:
-@@ -880,6 +953,10 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
+@@ -880,6 +954,10 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
                       break;
                    case this._btnFilterCards:
                       this._aSelectedSuperTypes = dofus.Constants.FILTER_CARDS;
@@ -1618,7 +1628,7 @@ index 8c077ad..9573438 100644
                 }
                 this.updateData(true);
              }
-@@ -1116,8 +1193,6 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
+@@ -1116,8 +1194,6 @@ class dofus.graphics.gapi.ui.ForgemagusCraft extends dofus.graphics.gapi.core.Do
              this.api.kernel.GameManager.insertItemInChat(oEvent.target.contentData);
              return undefined;
           }

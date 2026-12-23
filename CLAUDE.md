@@ -32,3 +32,8 @@ Le taux d'exo PA / PM / PO est dans `craftMaging1`, sous `// Pa/Pm/Po` (`criticS
 1. Ouvrir un atelier avec un métier de mage : la fenêtre s'affiche, avec le tableau une fois l'objet posé.
 2. Cliquer une rune : le résultat, les chances et l'historique se mettent à jour.
 3. Sur un objet qui a un exo PA, tenter une rune PM : refus, rune gardée.
+4. Fusionner une potion sur une arme : elle est nommée dans l'historique et une seule arme de la pile change.
+
+Résultats déjà obtenus et points non testés : `TESTS.md`.
+
+Piège : la stat Dommages vaut 112 dans certains modèles d'objets et 121 sur l'objet et la rune (`AbrakFm.norme`).
