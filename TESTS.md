@@ -17,14 +17,14 @@ Deux méthodes :
 | « Runes en banque » : 99 runes demandées pour 70 en banque | Vraie fenêtre | ramené à 70 |
 | « Runes en banque » : 82 runes choisies | Vraie fenêtre | reçues, 26 kamas retirés |
 | « Tout transférer » : toutes les runes utiles à la pièce, en un clic | Vraie fenêtre | 834 runes, 25 kamas |
-| Ateliers amulette, anneau, chapeau, cape, sac, bottes, ceinture et épée | Vraie fenêtre | OK (sac : ouverture seule, anneau : sans fusion) |
+| Les 15 ateliers : ouverture, pièce posée et fusion dans chacun | Vraie fenêtre | 15 / 15 (détail plus bas) |
 | Des bottes dans l'atelier de capes | Vraie fenêtre | pas posées |
 | Une potion d'arme sur des bottes | Vraie fenêtre | refusée, potion gardée |
 | Case « Historique » décochée puis recochée | Vraie fenêtre | la liste se cache et revient |
 | Fermer le jeu après les fusions | Vraie fenêtre | pièces, runes et kamas enregistrés |
 | Forgemagie à deux joueurs | Robot | impossible, comme dans StarLoco d'origine (voir plus bas) |
 | « Runes en banque » : transfert et coût | Robot | OK |
-| Les 16 ateliers de forgemagie, chacun sur sa table | Robot | 16 / 16 |
+| Les 15 ateliers de forgemagie, chacun sur sa table | Robot | 15 / 15 |
 | Potions : 4 éléments × 3 niveaux, dégâts, consommation | Robot | OK |
 | Pile de 3 armes : une seule transformée | Robot | OK |
 | Élément gardé après 15 runes et une reconnexion | Robot | OK |
@@ -36,6 +36,22 @@ Deux méthodes :
 ![Runes en banque](captures/banque.jpg)
 ![82 runes choisies dans la banque](captures/banque-transfert.jpg)
 ![Second exo refusé, les 40 runes restent](captures/refus.jpg)
+
+## Les 15 ateliers, à la souris
+
+| Table | Ateliers |
+|---|---|
+| Enclume magique | dague, épée, hache, pelle, marteau, arc, bâton, baguette |
+| Machine à coudre magique | chapeau, cape, sac |
+| Table magique (cordonnier) | bottes, ceinture |
+| Atelier magique (bijoutier) | anneau, amulette |
+
+Dans chaque atelier : le tableau s'affiche, une rune est fusionnée, et le résultat, les chances et l'historique se mettent à jour.
+Après avoir fermé le jeu, les valeurs enregistrées sont celles de l'écran.
+Le menu n'active que les ateliers de l'outil porté.
+
+![Menu de l'enclume magique avec l'outil des bâtons](captures/enclume.jpg)
+![Un bâton dans son atelier](captures/atelier-baton.jpg)
 
 ## Panoplies d'Ilyzaelle et de Qu'Tan (niveaux 193 à 196)
 
@@ -77,7 +93,6 @@ Les pièces ont ensuite été contrôlées dans le client, sauf l'arc, vérifié
 ## Non testé
 
 - Une base de données StarLoco d'origine, sans modification.
-- À la souris, les ateliers d'armes autres que l'épée. Le robot les a tous ouverts.
 
 ## Limites connues, venant de StarLoco
 
