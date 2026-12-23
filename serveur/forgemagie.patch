@@ -47,10 +47,10 @@ index 6ba6d0f..e771cb3 100644
      }
 diff --git a/src/org/starloco/locos/command/AbrakFm.java b/src/org/starloco/locos/command/AbrakFm.java
 new file mode 100644
-index 0000000..f449fc1
+index 0000000..8ad1ca9
 --- /dev/null
 +++ b/src/org/starloco/locos/command/AbrakFm.java
-@@ -0,0 +1,475 @@
+@@ -0,0 +1,480 @@
 +package org.starloco.locos.command;
 +
 +import org.starloco.locos.client.Player;
@@ -151,6 +151,11 @@ index 0000000..f449fc1
 +        return null;
 +    }
 +
++    /** Certains modeles ont un maximum vide (7d#b###0d0+11) : 0. */
++    private static int hexa(String s) {
++        try { return Integer.parseInt(s, 16); } catch (NumberFormatException e) { return 0; }
++    }
++
 +    /** Une ligne de jet : {effet, min, max, actuel} ; puis les exos/overs hors jets d'origine (min = max = 0). */
 +    public static List<int[]> lignes(GameObject o) {
 +        List<int[]> res = new ArrayList<>();
@@ -160,7 +165,7 @@ index 0000000..f449fc1
 +            if (s.length < 3 || s[0].isEmpty()) continue;
 +            int id;
 +            try { id = norme(Integer.parseInt(s[0], 16)); } catch (NumberFormatException e) { continue; }
-+            int min = Integer.parseInt(s[1], 16), max = Integer.parseInt(s[2], 16);
++            int min = hexa(s[1]), max = hexa(s[2]);
 +            if (max == 0) max = min;
 +            vus.add(id);
 +            res.add(new int[]{id, min, max, o.getStats().getEffect(id)});
@@ -544,7 +549,7 @@ index 4fd74d5..d0a3ef9 100644
                  if (!player.getAccount().isSubscribeWithoutCondition()) {
                      player.sendMessage(player.getLang().trans("command.commandplayer.life.nosubscribe"));
 diff --git a/src/org/starloco/locos/game/GameClient.java b/src/org/starloco/locos/game/GameClient.java
-index 39f2a30..c883d90 100644
+index 39f2a30..7b9257e 100644
 --- a/src/org/starloco/locos/game/GameClient.java
 +++ b/src/org/starloco/locos/game/GameClient.java
 @@ -1441,6 +1441,9 @@ public class GameClient {
@@ -557,12 +562,12 @@ index 39f2a30..c883d90 100644
              case 'V'://Fin de l'?change
                  leaveExchange(this.player);
                  break;
-@@ -2355,63 +2358,56 @@ public class GameClient {
+@@ -2355,63 +2358,59 @@ public class GameClient {
                  break;
  
              case ExchangeAction.CRAFTING:
 -                int skillID = (Integer) this.player.getExchangeAction().getValue();
-+                if (packet.charAt(2) == 'O' && ((JobAction) this.player.getExchangeAction().getValue()).getJobCraft() == null) {
++                if (packet.charAt(2) == 'O' && packet.length() > 4 && ((JobAction) this.player.getExchangeAction().getValue()).getJobCraft() == null) {
 +                    packet = packet.replace("-", ";-").replace("+", ";+").substring(4);
  
 -                switch(packet.charAt(2)) {
@@ -639,6 +644,10 @@ index 39f2a30..c883d90 100644
 +                                    player.send("BN");
 +                                    return;
 +                                }
++                                if (obj.getPosition() != Constant.ITEM_POS_NO_EQUIPED) { // piece portee
++                                    player.sendMessage("Retire d'abord cet objet.");
++                                    return;
++                                }
 +                                if (obj.getQuantity() < quantity)
 +                                    quantity = obj.getQuantity();
 +
@@ -655,10 +664,9 @@ index 39f2a30..c883d90 100644
 +                    }
 +                    org.starloco.locos.command.AbrakFm.pousser(this.player);
 +                } else if (packet.charAt(2) == 'R') {
-+                    if (((JobAction) this.player.getExchangeAction().getValue()).getJobCraft() == null) {
-+                        ((JobAction) this.player.getExchangeAction().getValue()).setJobCraft(((JobAction) this.player.getExchangeAction().getValue()).oldJobCraft);
-+                    }
-+                    ((JobAction) this.player.getExchangeAction().getValue()).getJobCraft().setAction(Integer.parseInt(packet.substring(3)));
++                    try {
++                        ((JobAction) this.player.getExchangeAction().getValue()).repeter(this.player, Integer.parseInt(packet.substring(3)));
++                    } catch (NumberFormatException ignored) {}
 +                } else if (packet.charAt(2) == 'r') {
 +                    if (this.player.getExchangeAction().getValue() != null) {
 +                        if (((JobAction) this.player.getExchangeAction().getValue()).getJobCraft() != null) {
@@ -670,7 +678,7 @@ index 39f2a30..c883d90 100644
  
              case ExchangeAction.IN_BANK:
 diff --git a/src/org/starloco/locos/job/JobAction.java b/src/org/starloco/locos/job/JobAction.java
-index 99b31fc..8bb840f 100644
+index 99b31fc..8ef6e25 100644
 --- a/src/org/starloco/locos/job/JobAction.java
 +++ b/src/org/starloco/locos/job/JobAction.java
 @@ -43,6 +43,14 @@ public class JobAction {
@@ -688,10 +696,11 @@ index 99b31fc..8bb840f 100644
      public int getId() {
          return this.id;
      }
-@@ -83,6 +91,18 @@ public class JobAction {
+@@ -83,7 +91,30 @@ public class JobAction {
          this.jobCraft = jobCraft;
      }
  
+-    public void startCraft(Player P) {
 +    /** Derniere fusion : 0 succes, 1 succes neutre, 2 echec, -1 refusee. */
 +    public byte fmResultat = -1;
 +    /** Chances de la derniere fusion, en % : "succes,neutre,echec". */
@@ -704,10 +713,22 @@ index 99b31fc..8bb840f 100644
 +        this.craft(false);
 +    }
 +
-     public void startCraft(Player P) {
++    /** "Appliquer plusieurs runes" : relance un minuteur neuf si celui de la premiere fusion est deja termine. */
++    public synchronized void repeter(Player p, int fois) {
++        if (fois <= 0) return;
++        if (this.jobCraft == null) {   // paquet arrive apres la premiere fusion : elle est deja comptee
++            this.startCraft(p);
++            fois--;
++        }
++        this.jobCraft.setAction(Math.min(fois, 10000));   // setAction(n) fait n + 1 fusions
++    }
++
++    public synchronized void startCraft(Player P) {
++        if (this.jobCraft != null && this.isMaging()) return; // une fusion est deja lancee
          this.jobCraft = new JobCraft(this, P);
      }
-@@ -280,7 +300,19 @@ public class JobAction {
+ 
+@@ -280,7 +311,19 @@ public class JobAction {
          if (!this.isCraft) return;
  
          if (this.isMaging()) {
@@ -728,7 +749,7 @@ index 99b31fc..8bb840f 100644
              return;
          }
  
-@@ -2167,6 +2199,14 @@ public class JobAction {
+@@ -2167,9 +2210,28 @@ public class JobAction {
      /* *********************/
  
      //region Old craft with new formulas
@@ -743,7 +764,21 @@ index 99b31fc..8bb840f 100644
      private synchronized void craftMaging1(boolean isReapeat, int repeat) {
          GameObject gameObject = null, runeObject = null, potionObject = null, signingObject = null;
  
-@@ -2209,6 +2249,13 @@ public class JobAction {
++        // Le bouton d'origine fusionne 500 ms plus tard : l'atelier a pu etre ferme, ou un objet pose quitter le sac
++        if (this.player.getExchangeAction() == null || this.player.getExchangeAction().getValue() != this) {
++            this.ingredients.clear();
++            return;
++        }
++        for (Integer id : new ArrayList<>(this.ingredients.keySet())) {
++            GameObject o = this.player.getItems().get(id);
++            if (o == null || o.getPosition() != Constant.ITEM_POS_NO_EQUIPED) this.ingredients.remove(id);
++            else if (o.getQuantity() < this.ingredients.get(id)) this.ingredients.put(id, o.getQuantity());
++        }
++
+         //region Vérification de craft
+         /* Type : 26 = potion pour les cac
+            Type : 78 = rune
+@@ -2209,6 +2271,14 @@ public class JobAction {
                  return;
              }
  
@@ -751,13 +786,14 @@ index 99b31fc..8bb840f 100644
 +            String refus = org.starloco.locos.command.AbrakFm.refusExo(gameObject, runeTemplate.getCharacteristic(), runeTemplate.getBonus());
 +            if (refus != null) {
 +                this.player.sendMessage(refus);
++                if (isReapeat) this.broken = true; // inutile de repeter un refus
 +                return;
 +            }
 +
              //region Initialisation des variables principales
              String[] originalSplitStats = gameObject.getTemplate().getStrTemplate().split(",");
              String[] actualObjectSplitStats = gameObject.encodeStats().split(","); // Liste toutes les stats originale de l'objet
-@@ -2219,13 +2266,12 @@ public class JobAction {
+@@ -2219,13 +2289,12 @@ public class JobAction {
              for (String jet : originalSplitStats) { // On fait une iteration de chaque ligne de l'objet originale
                  if(jet.isEmpty()) continue;
                  int id = Short.parseShort(jet.split("#")[0], 16);
@@ -772,7 +808,7 @@ index 99b31fc..8bb840f 100644
              for (String jet : actualObjectSplitStats) { // On fait une iteration de chaque ligne de l'objet actuel
                  if (jet.isEmpty()) continue;
                  short id = Short.parseShort(jet.split("#")[0], 16);
-@@ -2238,20 +2284,6 @@ public class JobAction {
+@@ -2238,20 +2307,6 @@ public class JobAction {
                  if (id == runeTemplate.getCharacteristic()) { // Si l'ID de la stats est égale à l'ID de la stats de la rune
                      concernedActualJet = String.valueOf(gameObject.getStats().getEffect(Integer.parseInt(jet.split("#")[0], 16))); // On met la ligne concerner a jour
                  }
@@ -793,7 +829,7 @@ index 99b31fc..8bb840f 100644
              }
  
              short
-@@ -2330,12 +2362,7 @@ public class JobAction {
+@@ -2330,12 +2385,7 @@ public class JobAction {
                      neutralSuccess = 0;
                      criticFail = 99;
                  }
@@ -807,7 +843,7 @@ index 99b31fc..8bb840f 100644
                  // CAS OVERMAX
                  factorJet = 60;
                  factorObject = 54;
-@@ -2413,11 +2440,6 @@ public class JobAction {
+@@ -2413,11 +2463,6 @@ public class JobAction {
                      criticFail = 35;
                  }
              }
@@ -819,7 +855,7 @@ index 99b31fc..8bb840f 100644
              //endregion
  
              RandomStats<Byte> randomStats = new RandomStats<>();
-@@ -2425,6 +2447,10 @@ public class JobAction {
+@@ -2425,6 +2470,10 @@ public class JobAction {
              randomStats.add((int) neutralSuccess, (byte) 1);
              randomStats.add((int) criticFail, (byte) 2);
              byte result = randomStats.get();
@@ -830,7 +866,7 @@ index 99b31fc..8bb840f 100644
  
              if(this.player.getGroup() != null) {
                  this.player.sendMessage("PWRGmin à max : " + PWRGmin + " | " + PWRGmax + " | " + PWRGactual);
-@@ -2440,6 +2466,19 @@ public class JobAction {
+@@ -2440,6 +2489,19 @@ public class JobAction {
                  if (winXP > 0) this.SM.addXp(this.player, winXP);
                  this.player.send("JX|" + this.SM.getTemplate().getId() + ";" + this.SM.get_lvl() + ";" + this.SM.getXpString(";") + ";");
  
@@ -850,7 +886,7 @@ index 99b31fc..8bb840f 100644
                  GameObject newObject = gameObject.getClone(1,true);
                  this.player.removeItem(gameObject.getGuid(), 1, true, gameObject.getQuantity() == 1);
  
-@@ -2464,6 +2503,7 @@ public class JobAction {
+@@ -2464,6 +2526,7 @@ public class JobAction {
                  this.ingredients.clear();
                  this.player.send("EMKO+" + newObject.getGuid() + "|1");
                  this.ingredients.put(newObject.getGuid(), 1);
@@ -858,7 +894,7 @@ index 99b31fc..8bb840f 100644
  
                  if (newQuantity >= 1) {
                      this.player.send("EMKO+" + runeObject.getGuid() + "|" + newQuantity);
-@@ -2577,6 +2617,27 @@ public class JobAction {
+@@ -2577,6 +2640,27 @@ public class JobAction {
              int newQuantity = this.ingredients.get(runeObject.getGuid()) - 1;
              this.player.removeItemByTemplateId(runeObject.getTemplate().getId(), 1, false);
  
@@ -886,7 +922,7 @@ index 99b31fc..8bb840f 100644
              GameObject newObject = gameObject.getClone(1, true);
  
              if(puit < 0) puit = 0;
-@@ -2617,7 +2678,7 @@ public class JobAction {
+@@ -2617,7 +2701,7 @@ public class JobAction {
  
              this.player.send("EMKO+" + newObject.getGuid() + "|1");
              this.ingredients.put(newObject.getGuid(), 1);
@@ -895,7 +931,7 @@ index 99b31fc..8bb840f 100644
  
              if (newQuantity >= 1) {
                  this.player.send("EMKO+" + runeObject.getGuid() + "|" + newQuantity);
-@@ -2629,11 +2690,76 @@ public class JobAction {
+@@ -2629,11 +2713,76 @@ public class JobAction {
              this.oldJobCraft = this.jobCraft;
              if (!isReapeat) this.setJobCraft(null);
          } else if(potionObject != null) {
@@ -973,7 +1009,7 @@ index 99b31fc..8bb840f 100644
      private boolean analyzeObject(GameObject gameObject) {
          for(Entry<Integer, Integer> stat : gameObject.getStats().getEffects().entrySet()) {
              switch(stat.getKey()) {
-@@ -2715,7 +2841,6 @@ public class JobAction {
+@@ -2715,7 +2864,6 @@ public class JobAction {
  
      private float getPWR(Rune rune, String jet, byte type) {
          float weight = rune == null ? 1 : Rune.getRuneByCharacteristicAndByWeight(rune.getCharacteristic()).getWeight();
@@ -981,3 +1017,74 @@ index 99b31fc..8bb840f 100644
          switch(type) {
              case 0:// min
                  return weight * Formulas.getMinJet(jet.split("#")[4]);
+diff --git a/src/org/starloco/locos/job/JobCraft.java b/src/org/starloco/locos/job/JobCraft.java
+index 1f56e59..02f3bc6 100644
+--- a/src/org/starloco/locos/job/JobCraft.java
++++ b/src/org/starloco/locos/job/JobCraft.java
+@@ -18,13 +18,18 @@ public class JobCraft {
+         this.jobAction = jobAction;
+ 
+         TimerWaiter.addNext(() -> {
+-            if (itsOk) jobAction.craft(false);
++            if (itsOk && actif()) jobAction.craft(false);
+         }, CRAFT_TIME, TimeUnit.MILLISECONDS);
+         TimerWaiter.addNext(() -> {
+-            if (!itsOk) repeat(time, time, player);
++            if (!itsOk && actif()) repeat(time, time, player);
+         }, CRAFT_TIME, TimeUnit.MILLISECONDS);
+     }
+ 
++    /** Forgemagie : faux si l'atelier a ete ferme puis rouvert depuis le lancement de ce minuteur. */
++    private boolean actif() {
++        return !this.jobAction.isMaging() || this.jobAction.getJobCraft() == this;
++    }
++
+     public JobAction getJobAction() {
+         return jobAction;
+     }
+@@ -36,6 +41,7 @@ public class JobCraft {
+     }
+ 
+     private void repeat(final int time1, final int time2, final Player player) {
++        if (!actif()) return;
+         final int j = time1 - time2;
+         this.jobAction.player = player;
+         this.jobAction.isRepeat = true;
+diff --git a/src/org/starloco/locos/object/GameObject.java b/src/org/starloco/locos/object/GameObject.java
+index 059cb05..ad697bb 100644
+--- a/src/org/starloco/locos/object/GameObject.java
++++ b/src/org/starloco/locos/object/GameObject.java
+@@ -80,7 +80,7 @@ public class GameObject {
+         for(SpellEffect effect : this.getEffects())
+             effects.add(effect.clone());
+ 
+-        GameObject object = new GameObject(-1, this.getTemplate().getId(), qua, insert ? Constant.ITEM_POS_NO_EQUIPED : this.getPosition(), newStats, effects, this.getSoulStat(), this.getTxtStat(), this.getPuit());
++        GameObject object = new GameObject(-1, this.getTemplate().getId(), qua, insert ? Constant.ITEM_POS_NO_EQUIPED : this.getPosition(), newStats, effects, new HashMap<>(this.getSoulStat()), new HashMap<>(this.getTxtStat()), this.getPuit()); // copies : signer un clone ne signe plus la pile
+         if(insert)
+             if(((ObjectData) DatabaseManager.get(ObjectData.class)).insert(object))
+                 return object;
+@@ -487,23 +487,7 @@ public class GameObject {
+         for (Entry<Integer, Integer> entry : Stats.getEffects().entrySet()) {
+ 
+             int statID = entry.getKey();
+-            if ((getTemplate().getPanoId() >= 81 && getTemplate().getPanoId() <= 92)
+-                    || (getTemplate().getPanoId() >= 201 && getTemplate().getPanoId() <= 212)) {
+-                String[] modificable = template.getStrTemplate().split(",");
+-                int cantMod = modificable.length;
+-                for (int j = 0; j < cantMod; j++) {
+-                    String[] mod = modificable[j].split("#");
+-                    if (Integer.parseInt(mod[0], 16) == statID) {
+-                        String jet = "0d0+" + Integer.parseInt(mod[1], 16);
+-                        if (!isFirst)
+-                            stats.append(",");
+-                        stats.append(mod[0]).append("#").append(mod[1].equals("0")?"":mod[1]).append("##").append(mod[3]).append("#").append(jet);
+-                        isFirst = false;
+-                    }
+-                }
+-                continue;
+-            }
+-
++            // panoplies de classe comprises : on ecrit le jet reel (forgemagie visible), pas celui du modele
+             if (!isFirst)
+                 stats.append(",");
+             if(statID == 615) {

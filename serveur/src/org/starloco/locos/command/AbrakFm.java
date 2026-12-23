@@ -98,6 +98,11 @@ public final class AbrakFm {
         return null;
     }
 
+    /** Certains modeles ont un maximum vide (7d#b###0d0+11) : 0. */
+    private static int hexa(String s) {
+        try { return Integer.parseInt(s, 16); } catch (NumberFormatException e) { return 0; }
+    }
+
     /** Une ligne de jet : {effet, min, max, actuel} ; puis les exos/overs hors jets d'origine (min = max = 0). */
     public static List<int[]> lignes(GameObject o) {
         List<int[]> res = new ArrayList<>();
@@ -107,7 +112,7 @@ public final class AbrakFm {
             if (s.length < 3 || s[0].isEmpty()) continue;
             int id;
             try { id = norme(Integer.parseInt(s[0], 16)); } catch (NumberFormatException e) { continue; }
-            int min = Integer.parseInt(s[1], 16), max = Integer.parseInt(s[2], 16);
+            int min = hexa(s[1]), max = hexa(s[2]);
             if (max == 0) max = min;
             vus.add(id);
             res.add(new int[]{id, min, max, o.getStats().getEffect(id)});

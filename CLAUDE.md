@@ -10,6 +10,8 @@ Demande une sauvegarde avant d'intégrer. Applique les `.patch` ; si les sources
 | `command/AbrakFm.java` | Paquets `EZ`, runes en banque, commandes, limite de 101 (`refusExo`, `refus`, `POIDS_MAX`) |
 | `job/JobAction.java` | `craftMaging1` : fusion. Taux et pertes d'origine. `ouvrir`, `fusionner`, `majObjet`, `appliquerPotion` ajoutés |
 | `game/GameClient.java` | `case 'Z'` des échanges ; bloc `CRAFTING` remis en service (en commentaire dans StarLoco) |
+| `job/JobCraft.java` | Minuteur de 500 ms du bouton d'origine ; `actif()` l'annule si l'atelier a été fermé |
+| `object/GameObject.java` | `getClone` copie les textes (signature) ; `encodeStats` écrit le jet réel des panoplies de classe |
 | `client/Player.java` | `useCraftSkill` relie l'atelier (`JobAction`) au joueur |
 | `command/CommandPlayer.java` | `.runes`, `.jets`, `.rune` |
 | `scripts/data/skills/job_magus.lua` | Déclare les ateliers de forgemagie, absents des scripts d'origine |

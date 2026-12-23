@@ -103,7 +103,18 @@ public class JobAction {
         this.craft(false);
     }
 
-    public void startCraft(Player P) {
+    /** "Appliquer plusieurs runes" : relance un minuteur neuf si celui de la premiere fusion est deja termine. */
+    public synchronized void repeter(Player p, int fois) {
+        if (fois <= 0) return;
+        if (this.jobCraft == null) {   // paquet arrive apres la premiere fusion : elle est deja comptee
+            this.startCraft(p);
+            fois--;
+        }
+        this.jobCraft.setAction(Math.min(fois, 10000));   // setAction(n) fait n + 1 fusions
+    }
+
+    public synchronized void startCraft(Player P) {
+        if (this.jobCraft != null && this.isMaging()) return; // une fusion est deja lancee
         this.jobCraft = new JobCraft(this, P);
     }
 
@@ -2210,6 +2221,17 @@ public class JobAction {
     private synchronized void craftMaging1(boolean isReapeat, int repeat) {
         GameObject gameObject = null, runeObject = null, potionObject = null, signingObject = null;
 
+        // Le bouton d'origine fusionne 500 ms plus tard : l'atelier a pu etre ferme, ou un objet pose quitter le sac
+        if (this.player.getExchangeAction() == null || this.player.getExchangeAction().getValue() != this) {
+            this.ingredients.clear();
+            return;
+        }
+        for (Integer id : new ArrayList<>(this.ingredients.keySet())) {
+            GameObject o = this.player.getItems().get(id);
+            if (o == null || o.getPosition() != Constant.ITEM_POS_NO_EQUIPED) this.ingredients.remove(id);
+            else if (o.getQuantity() < this.ingredients.get(id)) this.ingredients.put(id, o.getQuantity());
+        }
+
         //region Vérification de craft
         /* Type : 26 = potion pour les cac
            Type : 78 = rune
@@ -2253,6 +2275,7 @@ public class JobAction {
             String refus = org.starloco.locos.command.AbrakFm.refusExo(gameObject, runeTemplate.getCharacteristic(), runeTemplate.getBonus());
             if (refus != null) {
                 this.player.sendMessage(refus);
+                if (isReapeat) this.broken = true; // inutile de repeter un refus
                 return;
             }
 

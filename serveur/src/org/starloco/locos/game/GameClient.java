@@ -2358,7 +2358,7 @@ public class GameClient {
                 break;
 
             case ExchangeAction.CRAFTING:
-                if (packet.charAt(2) == 'O' && ((JobAction) this.player.getExchangeAction().getValue()).getJobCraft() == null) {
+                if (packet.charAt(2) == 'O' && packet.length() > 4 && ((JobAction) this.player.getExchangeAction().getValue()).getJobCraft() == null) {
                     packet = packet.replace("-", ";-").replace("+", ";+").substring(4);
 
                     for(String part : packet.split(";")) {
@@ -2381,6 +2381,10 @@ public class GameClient {
                                     player.send("BN");
                                     return;
                                 }
+                                if (obj.getPosition() != Constant.ITEM_POS_NO_EQUIPED) { // piece portee
+                                    player.sendMessage("Retire d'abord cet objet.");
+                                    return;
+                                }
                                 if (obj.getQuantity() < quantity)
                                     quantity = obj.getQuantity();
 
@@ -2397,10 +2401,9 @@ public class GameClient {
                     }
                     org.starloco.locos.command.AbrakFm.pousser(this.player);
                 } else if (packet.charAt(2) == 'R') {
-                    if (((JobAction) this.player.getExchangeAction().getValue()).getJobCraft() == null) {
-                        ((JobAction) this.player.getExchangeAction().getValue()).setJobCraft(((JobAction) this.player.getExchangeAction().getValue()).oldJobCraft);
-                    }
-                    ((JobAction) this.player.getExchangeAction().getValue()).getJobCraft().setAction(Integer.parseInt(packet.substring(3)));
+                    try {
+                        ((JobAction) this.player.getExchangeAction().getValue()).repeter(this.player, Integer.parseInt(packet.substring(3)));
+                    } catch (NumberFormatException ignored) {}
                 } else if (packet.charAt(2) == 'r') {
                     if (this.player.getExchangeAction().getValue() != null) {
                         if (((JobAction) this.player.getExchangeAction().getValue()).getJobCraft() != null) {

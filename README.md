@@ -56,6 +56,7 @@ Les fichiers complets sont aussi dans `serveur/` et `client/`. Ne les copiez par
 ## Vérifié
 
 - Le serveur complet et le client compilent avec ces correctifs.
-- Avant les dernières corrections : 180 000 fusions au hasard simulées avec le vrai `JobAction` : aucune erreur, jamais plus de 101, jamais deux exos PA / PM / PO.
-- Exo PA, PM et PO mesurés à environ 1 % (60 000 essais chacun).
+- Plus de 2 300 000 fusions par 30 robots sur le vrai serveur : jamais plus de 101, jamais deux exos PA / PM / PO.
+- Exo PA, PM et PO mesurés à 1 % (environ 100 000 essais chacun).
+- Les 5 465 modèles de pièces de la base de test essayés un par un, plus des essais de triche.
 - Essayé en jeu, dans la vraie fenêtre et avec des robots : voir [TESTS.md](TESTS.md).
