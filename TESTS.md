@@ -14,7 +14,15 @@ Deux méthodes :
 |---|---|---|
 | Ouverture, tableau, runes en un clic, historique, chances | Vraie fenêtre | OK |
 | Potion : posée, fusionnée, nommée dans l'historique | Vraie fenêtre | OK |
-| « Runes en banque » : affichage | Vraie fenêtre | OK (banque vide) |
+| « Runes en banque » : 99 runes demandées pour 70 en banque | Vraie fenêtre | ramené à 70 |
+| « Runes en banque » : 82 runes choisies | Vraie fenêtre | reçues, 26 kamas retirés |
+| « Tout transférer » : toutes les runes utiles à la pièce, en un clic | Vraie fenêtre | 834 runes, 25 kamas |
+| Ateliers amulette, anneau, chapeau, cape, sac, bottes, ceinture et épée | Vraie fenêtre | OK (sac : ouverture seule, anneau : sans fusion) |
+| Des bottes dans l'atelier de capes | Vraie fenêtre | pas posées |
+| Une potion d'arme sur des bottes | Vraie fenêtre | refusée, potion gardée |
+| Case « Historique » décochée puis recochée | Vraie fenêtre | la liste se cache et revient |
+| Fermer le jeu après les fusions | Vraie fenêtre | pièces, runes et kamas enregistrés |
+| Forgemagie à deux joueurs | Robot | impossible, comme dans StarLoco d'origine (voir plus bas) |
 | « Runes en banque » : transfert et coût | Robot | OK |
 | Les 16 ateliers de forgemagie, chacun sur sa table | Robot | 16 / 16 |
 | Potions : 4 éléments × 3 niveaux, dégâts, consommation | Robot | OK |
@@ -26,6 +34,7 @@ Deux méthodes :
 ![Runes et historique](captures/runes.jpg)
 ![Potion de forgemagie](captures/potion.jpg)
 ![Runes en banque](captures/banque.jpg)
+![82 runes choisies dans la banque](captures/banque-transfert.jpg)
 ![Second exo refusé, les 40 runes restent](captures/refus.jpg)
 
 ## Panoplies d'Ilyzaelle et de Qu'Tan (niveaux 193 à 196)
@@ -67,13 +76,12 @@ Les pièces ont ensuite été contrôlées dans le client, sauf l'arc, vérifié
 
 ## Non testé
 
-- La forgemagie coopérative (l'atelier d'un autre joueur).
-- Le transfert « Runes en banque » à la souris.
 - Une base de données StarLoco d'origine, sans modification.
-- Le tableau des 16 ateliers dans la vraie fenêtre : seuls l'épée et l'amulette ont été ouverts.
+- À la souris, les ateliers d'armes autres que l'épée. Le robot les a tous ouverts.
 
 ## Limites connues, venant de StarLoco
 
+- La forgemagie à deux joueurs ne marche pas. StarLoco refuse toujours l'invitation (« trop loin de l'atelier »), car son contrôle de distance est désactivé dans `GameClient`. La fusion à deux est aussi désactivée dans `JobAction.craftPublicMode`. Ce dépôt n'y touche pas.
 - Les objets qui ont un malus sont refusés, pour les runes comme pour les potions.
 - Pour voir l'atelier actif, il faut porter l'outil du métier.
 - Charger un personnage peut écrire des erreurs `JobStat.addXp` dans les journaux. Elles viennent de `Player`, pas de la forgemagie.
